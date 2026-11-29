@@ -14,9 +14,9 @@ extension ViewModelAsyncValueNotifierExt on ViewModel {
       bool? cancelOnError,
       bool notifyWhenEquals = false}) {
     _ValueNotifier<AsyncData<T>> notifier;
-    if (initialData != null || initialAllowNull) {
+    if (initialData is T && (initialData != null || initialAllowNull)) {
       notifier = _ValueNotifier(
-          this, AsyncData<T>.data(initialData as T), notifyWhenEquals);
+          this, AsyncData<T>.data(initialData), notifyWhenEquals);
     } else if (error != null) {
       notifier = _ValueNotifier(
           this, AsyncData<T>.error(error, stackTrace), notifyWhenEquals);

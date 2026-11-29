@@ -94,7 +94,7 @@ extension ViewModelLifecycleExtension on ILifecycle {
 
     assert(() {
       //  ignore: deprecated_member_use_from_same_package
-      if (ViewModel.doNotAssertProviderProducer) return true;
+      if (ViewModel.supports.doNotAssertProviderProducer) return true;
       if (viewModelProviderProducer == null ||
           producer == viewModelProviderProducer) {
         return true;

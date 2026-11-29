@@ -9,7 +9,7 @@ typedef ViewModelClearedCallback = void Function(ViewModel vm);
 class ViewModelCallbacks {
   ViewModelCallbacks._() {
     assert(() {
-      if (ViewModel.printLifecycle) {
+      if (ViewModel.supports.printLifecycle) {
         _PrintViewModelLifecycle i = _PrintViewModelLifecycle();
         addInstantiatedCallback(i._onInstantiated);
         addCreatedCallback(i._onCreated);

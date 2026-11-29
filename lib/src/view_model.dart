@@ -11,6 +11,8 @@ part 'view_model_companion.dart';
 
 part 'view_model_core.dart';
 
+part 'view_model_ext.dart';
+
 part 'view_model_tools.dart';
 
 /// ViewModel基类
@@ -41,15 +43,33 @@ abstract mixin class ViewModel {
     _cancellable.onCancel.then(closeable.cancel);
   }
 
+  /// 存放各种兼容性的配置
+  static final ViewModelProviderSupportsCompanion supports =
+      ViewModelProviderSupportsCompanion._();
+
   /// 开启ViewModel的创建 销毁日志 仅在非release下有效
   /// 默认为 true
-  static bool printLifecycle = true;
+  @Deprecated('use supports, deprecated by v3.8.2')
+  static bool get printLifecycle => supports.printLifecycle;
+
+  /// 开启ViewModel的创建 销毁日志 仅在非release下有效
+  /// 默认为 true
+  @Deprecated('use supports, deprecated by v3.8.1')
+  static set printLifecycle(bool value) => supports.printLifecycle = value;
 
   /// 不要每次使用 assert 去检查 ProviderProducer 的合法性 自动使用第一次注册的 默认值为false
   ///  仅在非release下有效 release模式下，默认就是使用第一次注册的
   /// 为了保证v2升级到v3 未来移除
   @Deprecated('will remove , v3.0.0')
-  static bool doNotAssertProviderProducer = false;
+  static bool get doNotAssertProviderProducer =>
+      supports.doNotAssertProviderProducer;
+
+  /// 不要每次使用 assert 去检查 ProviderProducer 的合法性 自动使用第一次注册的 默认值为false
+  ///  仅在非release下有效 release模式下，默认就是使用第一次注册的
+  /// 为了保证v2升级到v3 未来移除
+  @Deprecated('will remove , v3.0.0')
+  static set doNotAssertProviderProducer(bool value) =>
+      supports.doNotAssertProviderProducer = value;
 
   /// 用来快速定位 viewModelProviderProducer 的提供者 保证唯一性 提升性能
   static const ViewModelProviderProducerCompanion producer = producers;
@@ -61,41 +81,6 @@ abstract mixin class ViewModel {
   /// 用来注册viewModel的 创建器 和默认寄存位置
   static const ViewModelFactoriesCompanion factories =
       ViewModelFactoriesCompanion._();
-}
-
-/// 稳定抛出ViewModel状态异常的错误
-Never _throwViewModelClearedError() {
-  throw StateError('ViewModel is cleared');
-}
-
-extension ViewModelExt on ViewModel {
-  /// 添加一个自动清理的回调
-  void onDispose(void Function() onDispose) {
-    makeLiveCancellable(weakRef: false).onCancel.then((_) => onDispose());
-  }
-
-  /// 生成一个基于viewModel生命周期的cancellable
-  /// - 默认强关联
-  Cancellable makeCloseable() => makeLiveCancellable(weakRef: false);
-
-  /// 生成一个基于viewModel生命周期的cancellable
-  Cancellable makeLiveCancellable({Cancellable? other, bool weakRef = true}) =>
-      _cancellable.makeCancellable(
-          father: other, infectious: false, weakRef: weakRef);
-
-  /// 判断当前 viewmodel isCleared
-  bool get isCleared => _cancellable.isUnavailable;
-
-  /// 使用宿主的[lifecycle]，
-  /// 推荐使用[lifecycle]后不要持有引用，用完即弃
-  T useHostLifecycle<T>(
-      {required T Function(Lifecycle) block,
-      T Function() onCleared = _throwViewModelClearedError}) {
-    if (isCleared) return onCleared();
-    final lifecycle = _hostLifecycle?.target?.call() ?? _lifecycle?.target;
-    if (lifecycle == null) return onCleared();
-    return block(lifecycle);
-  }
 }
 
 /// ViewModel的Store

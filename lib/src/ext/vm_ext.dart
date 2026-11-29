@@ -7,13 +7,13 @@ import 'package:flutter/foundation.dart';
 
 part 'vm_ext_advanced.dart';
 
-part 'vm_ext_merge.dart';
-
-part 'vm_stream_ext.dart';
-
 part 'vm_ext_async_notifier.dart';
 
 part 'vm_ext_async_notifier_s.dart';
+
+part 'vm_ext_merge.dart';
+
+part 'vm_stream_ext.dart';
 
 /// viewModel 销毁时 set value 不在发出通知
 class _ValueNotifier<T> extends ValueNotifier<T> {

@@ -6,7 +6,7 @@ import 'viewmodules.dart';
 
 void main() {
   setUpAll(() {
-    ViewModel.printLifecycle = false;
+    ViewModel.supports.printLifecycle = false;
     ViewModel.factories
         .addFactory(TestViewModel.new, producer: ViewModel.producer.byCurr);
     ViewModel.factories
